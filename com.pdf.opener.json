@@ -1,0 +1,9 @@
+{
+  "name": "com.pdf.opener",
+  "description": "Native helper to open PDF files in system default viewer",
+  "path": "C:\\Users\\syed-\\Desktop\\pdf_opener.exe",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://ccmihecoalcmoknkkbjmfipbkbemlbhc/"
+  ]
+}

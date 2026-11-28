@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Link Chooser settings</title>
+  <style>
+    :root {
+      --card: #15181E;
+      --line: #2A2F39;
+      --key-line: #3A414E;
+      --text: #F2F4F7;
+      --muted: #A4ADBB;
+      --accent: #6AA6FF;
+      --icon: #232833;
+      --on-accent: #0B1220;
+      --off: #475467;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --card: #FFFFFF;
+        --line: #E4E7EC;
+        --key-line: #D0D5DD;
+        --text: #141821;
+        --muted: #556070;
+        --accent: #1D5FD1;
+        --icon: #F0F2F5;
+        --on-accent: #FFFFFF;
+        --off: #98A2B3;
+      }
+    }
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 350px;
+      background: var(--card);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* Custom internal scrollbars */
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--key-line);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--muted);
+    }
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--key-line) transparent;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .pdf-badge {
+      width: 36px;
+      height: 40px;
+      flex: none;
+      border-radius: 8px;
+      background: #C4302B;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .header-text {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .header-title {
+      font-size: 14.5px;
+      font-weight: 600;
+    }
+    .header-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .section {
+      display: flex;
+      flex-direction: column;
+      padding: 4px 6px;
+    }
+    .switch-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 7px 8px;
+      text-align: left;
+      font-family: inherit;
+      color: var(--text);
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .switch-row:hover {
+      background: var(--icon);
+    }
+    .switch-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .row-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .row-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .track {
+      width: 34px;
+      height: 18px;
+      flex: none;
+      padding: 2px;
+      border-radius: 9px;
+      display: flex;
+      justify-content: flex-start;
+      background: var(--off);
+      transition: background 140ms ease;
+    }
+    .knob {
+      width: 14px;
+      height: 14px;
+      border-radius: 7px;
+      background: #FFFFFF;
+      transition: transform 140ms ease;
+    }
+    .switch-row[aria-checked="true"] .track {
+      justify-content: flex-end;
+      background: var(--accent);
+    }
+    .switch-row[aria-checked="true"] .knob {
+      background: var(--on-accent);
+    }
+
+    .app-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px 8px 8px;
+    }
+    .app-input {
+      width: 100%;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 7px;
+      border: 1px solid var(--key-line);
+      background: var(--icon);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+    }
+    .app-input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px;
+    }
+
+    .btn-icon {
+      height: 32px;
+      padding: 0 10px;
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--icon);
+      border: 1px solid var(--key-line);
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .btn-icon:hover {
+      background: var(--line);
+    }
+
+    .reset-btn {
+      height: 28px;
+      padding: 0 10px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text);
+      background: transparent;
+      border: 1px solid var(--key-line);
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .reset-btn:hover:not(:disabled) {
+      background: var(--icon);
+    }
+    .reset-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Auto-close stepper - Clean pill container, hidden browser arrows */
+    .stepper-container {
+      display: inline-flex;
+      align-items: center;
+      background: var(--icon);
+      border: 1px solid var(--key-line);
+      border-radius: 8px;
+      padding: 2px;
+      gap: 0;
+    }
+    .stepper-btn {
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+      background: transparent;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 120ms ease;
+    }
+    .stepper-btn:hover {
+      background: var(--line);
+    }
+    .stepper-btn:active {
+      background: var(--accent);
+      color: var(--on-accent);
+    }
+    .stepper-value {
+      width: 32px;
+      height: 26px;
+      padding: 0;
+      margin: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+      -webkit-appearance: none;
+      -moz-appearance: textfield;
+    }
+    .stepper-value::-webkit-inner-spin-button,
+    .stepper-value::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .shortcuts {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 14px 12px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      background: var(--card);
+    }
+    .shortcuts-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .shortcut-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--muted);
+    }
+    kbd {
+      padding: 2px 6px;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 11px;
+      white-space: nowrap;
+      background: var(--icon);
+      border: 1px solid var(--key-line);
+      border-radius: 5px;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="pdf-badge">PDF</div>
+    <div class="header-text">
+      <div class="header-title">PDF Link Chooser</div>
+      <div class="header-sub">Settings</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <button id="enabledSwitch" class="switch-row" type="button" role="switch" aria-checked="true">
+      <span class="switch-text">
+        <span class="row-title">Intercept PDF clicks</span>
+        <span class="row-hint">Show the chooser on left-click</span>
+      </span>
+      <span class="track" aria-hidden="true"><span class="knob"></span></span>
+    </button>
+
+    <button id="newTabSwitch" class="switch-row" type="button" role="switch" aria-checked="true">
+      <span class="switch-text">
+        <span class="row-title">Open in a new tab</span>
+        <span class="row-hint">Used by "Open in Chrome"</span>
+      </span>
+      <span class="track" aria-hidden="true"><span class="knob"></span></span>
+    </button>
+
+    <button id="pdfPathSwitch" class="switch-row" type="button" role="switch" aria-checked="true">
+      <span class="switch-text">
+        <span class="row-title">Match /pdf/ paths</span>
+        <span class="row-hint">Catches links without .pdf (e.g. arXiv)</span>
+      </span>
+      <span class="track" aria-hidden="true"><span class="knob"></span></span>
+    </button>
+
+    <div class="app-row">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <label for="pdfAppInput" class="row-title">Default PDF app</label>
+        <span id="detectedBadge" style="font-size: 11px; color: var(--accent); font-weight: 500;">Auto-detected</span>
+      </div>
+      <div style="display: flex; gap: 6px; margin-top: 2px;">
+        <input
+          id="pdfAppInput"
+          class="app-input"
+          type="text"
+          list="pdfAppPresets"
+          placeholder="Detecting default viewer..."
+        />
+        <button id="detectAppBtn" class="btn-icon" type="button" title="Re-fetch from Windows">↻</button>
+      </div>
+      <datalist id="pdfAppPresets">
+        <option value="PDFCraft"></option>
+        <option value="Adobe Acrobat"></option>
+        <option value="Adobe Acrobat Reader"></option>
+        <option value="Microsoft Edge"></option>
+        <option value="Foxit PDF Reader"></option>
+        <option value="SumatraPDF"></option>
+        <option value="PDF-XChange Editor"></option>
+      </datalist>
+    </div>
+
+    <div class="control-row" style="justify-content: space-between;">
+      <div class="switch-text">
+        <div class="row-title">Auto-close popup</div>
+        <div class="row-hint">Close after download (0 = disabled)</div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <div class="stepper-container">
+          <button id="autoCloseDecBtn" class="stepper-btn" type="button" title="Decrease">−</button>
+          <input
+            id="autoCloseInput"
+            class="stepper-value"
+            type="number"
+            min="0"
+            max="60"
+            value="10"
+          />
+          <button id="autoCloseIncBtn" class="stepper-btn" type="button" title="Increase">+</button>
+        </div>
+        <span style="font-size: 11.5px; color: var(--muted);">sec</span>
+      </div>
+    </div>
+
+    <div class="control-row">
+      <div class="switch-text">
+        <div class="row-title">Remembered sites</div>
+        <div id="rememberedHint" class="row-hint">Ask me on every PDF click</div>
+      </div>
+      <button id="resetRememberedBtn" class="reset-btn" type="button" disabled>Reset all</button>
+    </div>
+
+    <div id="siteList" style="display:flex;flex-direction:column;gap:3px;padding:0 8px 4px;max-height:80px;overflow-y:auto;"></div>
+  </div>
+
+  <div class="shortcuts">
+    <div class="shortcuts-title">Shortcuts</div>
+    <div class="shortcut-row">
+      <span>Quick download</span>
+      <kbd>Alt + Click</kbd>
+    </div>
+    <div class="shortcut-row">
+      <span>Open in new tab</span>
+      <kbd>Ctrl + Click</kbd>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
